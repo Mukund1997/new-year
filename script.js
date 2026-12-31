@@ -19,6 +19,10 @@ const storyNextButton = document.querySelector(".next-chapter-button");
 const modalDoneButton = document.querySelector(".modal-done");
 const storyProgressFill = document.querySelector(".story-progress-fill");
 const storyProgressCount = document.querySelector(".story-progress-count");
+const secretCard = document.querySelector(".secret-card");
+const secretRevealButton = document.querySelector(".secret-reveal-button");
+const secretButtonLabel = document.querySelector(".secret-button-label");
+const secretConfession = document.querySelector("#secret-confession");
 
 const notes = {
   letter: {
@@ -363,6 +367,29 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.querySelector(".story-surprise-button").addEventListener("click", celebrate);
+
+secretRevealButton.addEventListener("click", (event) => {
+  const isOpening = secretConfession.hidden;
+  secretConfession.hidden = !isOpening;
+  secretRevealButton.setAttribute("aria-expanded", String(isOpening));
+  secretButtonLabel.textContent = isOpening ? "Reseal my secret" : "Break the seal";
+  secretCard.classList.toggle("is-unsealed", isOpening);
+
+  if (isOpening) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    for (let index = 0; index < 7; index += 1) {
+      window.setTimeout(() => {
+        popHeart(
+          bounds.left + bounds.width * (0.25 + index * 0.08),
+          bounds.top + bounds.height * 0.5,
+        );
+      }, index * 65);
+    }
+    showToast("One shy secret, finally told ♡");
+  } else {
+    showToast("Tucked away again, just between us ♡");
+  }
+});
 
 document.querySelector(".wish-button").addEventListener("click", (event) => {
   const bounds = event.currentTarget.getBoundingClientRect();
