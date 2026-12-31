@@ -56,6 +56,7 @@ a:focus-visible {
   filter: blur(80px);
   opacity: 0.45;
   pointer-events: none;
+  animation: ambient-drift 16s ease-in-out infinite alternate;
 }
 
 .ambient-one {
@@ -68,6 +69,7 @@ a:focus-visible {
   right: -11rem;
   bottom: 4rem;
   background: #ebe4f9;
+  animation-delay: -8s;
 }
 
 .intro {
@@ -220,6 +222,29 @@ p {
   animation: fade-up 0.7s both;
 }
 
+.reading-progress {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0.22rem;
+  overflow: hidden;
+  background: rgba(203, 89, 120, 0.12);
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #e87991, #d879a6, #a68aca);
+  box-shadow: 0 0 0.75rem rgba(203, 89, 120, 0.55);
+  will-change: transform;
+}
+
 .topbar {
   position: absolute;
   z-index: 2;
@@ -246,6 +271,9 @@ p {
 }
 
 .sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.6rem 0.9rem;
   border: 1px solid rgba(81, 44, 62, 0.12);
   border-radius: 99px;
@@ -253,6 +281,22 @@ p {
   color: var(--muted);
   cursor: pointer;
   font-size: 0.78rem;
+}
+
+.sound-toggle > span:first-child {
+  display: inline-grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(203, 89, 120, 0.28);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 0.12rem, #f8dce5 0.14rem 0.24rem, #fff1f4 0.27rem);
+  color: var(--rose-dark);
+}
+
+.sound-toggle.is-playing > span:first-child {
+  animation: record-spin 3.5s linear infinite;
 }
 
 .sound-toggle[aria-pressed="true"] {
@@ -272,12 +316,152 @@ p {
   text-align: center;
 }
 
+.hero::before {
+  position: absolute;
+  z-index: 0;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 21% 30%, rgba(239, 177, 197, 0.4), transparent 27%),
+    radial-gradient(ellipse at 81% 72%, rgba(195, 175, 226, 0.38), transparent 30%),
+    radial-gradient(ellipse at 52% 47%, rgba(255, 255, 255, 0.72), transparent 52%);
+  content: "";
+  pointer-events: none;
+  animation: hero-glow 18s ease-in-out infinite alternate;
+}
+
+.hero > .eyebrow,
+.hero > h1,
+.hero > .hero-copy,
+.hero > .start-story-button {
+  position: relative;
+  z-index: 1;
+}
+
 .hero h1 {
   font-size: clamp(3.5rem, 13vw, 7.5rem);
+  animation: hero-arrive 800ms 80ms both cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .hero-copy {
   max-width: 30rem;
+  animation: hero-arrive 800ms 160ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero > .eyebrow {
+  animation: hero-arrive 700ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero > .start-story-button {
+  animation: hero-arrive 800ms 240ms both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-memory-link {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 0.5rem);
+  right: clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  width: 13rem;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 1.3rem;
+  color: var(--ink);
+  text-decoration: none;
+  transform: translateY(-100%);
+  transition: background 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.hero-memory-link:hover,
+.hero-memory-link:focus-visible {
+  border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 18px 45px rgba(104, 63, 81, 0.1);
+}
+
+.hero-polaroid-stack {
+  position: relative;
+  display: block;
+  width: 12rem;
+  height: 9.5rem;
+}
+
+.hero-polaroid {
+  position: absolute;
+  display: block;
+  width: 6.7rem;
+  padding: 0.38rem 0.38rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 0.45rem;
+  background: #fffdfb;
+  box-shadow: 0 12px 30px rgba(90, 50, 67, 0.19);
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 450ms ease;
+}
+
+.hero-polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.95;
+  border-radius: 0.2rem;
+  object-fit: cover;
+}
+
+.hero-polaroid-one {
+  top: 1rem;
+  left: 0.1rem;
+  transform: rotate(-12deg);
+  animation: photo-drift 5.2s ease-in-out infinite;
+}
+
+.hero-polaroid-two {
+  top: 0;
+  left: 3.25rem;
+  z-index: 1;
+  transform: rotate(5deg);
+  animation: photo-drift 5.6s -1.7s ease-in-out infinite;
+}
+
+.hero-polaroid-three {
+  right: 0;
+  bottom: 0.35rem;
+  transform: rotate(13deg);
+  animation: photo-drift 5s -2.6s ease-in-out infinite;
+}
+
+.hero-memory-link:hover .hero-polaroid-one,
+.hero-memory-link:focus-visible .hero-polaroid-one {
+  transform: translate(-0.45rem, -0.45rem) rotate(-17deg);
+  box-shadow: 0 18px 35px rgba(90, 50, 67, 0.22);
+}
+
+.hero-memory-link:hover .hero-polaroid-two,
+.hero-memory-link:focus-visible .hero-polaroid-two {
+  transform: translateY(-0.7rem) rotate(1deg);
+  box-shadow: 0 18px 35px rgba(90, 50, 67, 0.22);
+}
+
+.hero-memory-link:hover .hero-polaroid-three,
+.hero-memory-link:focus-visible .hero-polaroid-three {
+  transform: translate(0.45rem, -0.4rem) rotate(18deg);
+  box-shadow: 0 18px 35px rgba(90, 50, 67, 0.22);
+}
+
+.hero-memory-copy {
+  display: grid;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.hero-memory-title {
+  font-family: var(--serif);
+  font-size: 0.98rem;
+}
+
+.hero-memory-hint {
+  color: var(--rose-dark);
+  font-size: 0.66rem;
+  font-weight: 700;
 }
 
 .scroll-hint {
@@ -290,6 +474,7 @@ p {
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  animation: hero-arrive 800ms 320ms both cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .scroll-hint span {
@@ -303,6 +488,7 @@ p {
   position: absolute;
   color: rgba(203, 89, 120, 0.42);
   animation: bob 4s ease-in-out infinite;
+  z-index: 1;
 }
 
 .sticker-star {
@@ -890,6 +1076,23 @@ p {
   text-align: left;
 }
 
+.motion-ready .scroll-reveal {
+  opacity: 0;
+  translate: 0 1.35rem;
+  transition:
+    opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 280ms ease,
+    background 200ms ease,
+    border-color 200ms ease,
+    box-shadow 280ms ease;
+}
+
+.motion-ready .scroll-reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
 .memory-card:nth-child(1) { grid-column: span 7; }
 .memory-card:nth-child(2) { grid-column: span 5; margin-top: 2.8rem; }
 .memory-card:nth-child(3),
@@ -1475,6 +1678,30 @@ code {
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
+@keyframes ambient-drift {
+  from { transform: translate3d(-1.5rem, -0.7rem, 0) scale(0.96); }
+  to { transform: translate3d(1.5rem, 1rem, 0) scale(1.06); }
+}
+
+@keyframes hero-glow {
+  from { transform: translate3d(-1.2%, 0, 0) scale(0.98); }
+  to { transform: translate3d(1.2%, -0.7%, 0) scale(1.04); }
+}
+
+@keyframes hero-arrive {
+  from { translate: 0 1rem; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+@keyframes photo-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -0.45rem; }
+}
+
+@keyframes record-spin {
+  to { rotate: 360deg; }
+}
+
 @keyframes fade-up {
   from { transform: translateY(14px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
@@ -1543,6 +1770,7 @@ code {
   .doodle-left { top: 12%; left: 6%; font-size: 2.4rem; }
   .doodle-right { right: 6%; bottom: 13%; font-size: 3rem; }
   .hero { min-height: 88svh; }
+  .hero-memory-link { margin-top: 0.8rem; }
   .sticker-star { left: 8%; }
   .sticker-heart { right: 8%; }
   .origin-section { padding-inline: 1rem; }
@@ -1569,6 +1797,39 @@ code {
   .secret-stamp { top: 1rem; right: 1rem; }
 }
 
+@media (max-width: 1080px) {
+  .hero-memory-link {
+    position: relative;
+    top: auto;
+    right: auto;
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1.1rem auto 0;
+    padding: 0.3rem 0.7rem;
+    transform: none;
+  }
+
+  .hero-polaroid-stack {
+    width: 7.4rem;
+    height: 5.3rem;
+    flex: 0 0 auto;
+  }
+
+  .hero-polaroid {
+    width: 3.65rem;
+    padding: 0.22rem 0.22rem 0.55rem;
+    border-radius: 0.3rem;
+  }
+
+  .hero-polaroid-one { top: 0.55rem; }
+  .hero-polaroid-two { left: 1.95rem; }
+  .hero-polaroid-three { bottom: 0.2rem; }
+
+  .hero-memory-copy { text-align: left; }
+}
+
 @media (max-width: 380px) {
   .sound-label { display: none; }
   .memory-grid { gap: 1rem 0.7rem; }
@@ -1583,5 +1844,10 @@ code {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .motion-ready .scroll-reveal {
+    opacity: 1;
+    translate: none;
   }
 }

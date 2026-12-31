@@ -19,6 +19,7 @@ const storyNextButton = document.querySelector(".next-chapter-button");
 const modalDoneButton = document.querySelector(".modal-done");
 const storyProgressFill = document.querySelector(".story-progress-fill");
 const storyProgressCount = document.querySelector(".story-progress-count");
+const readingProgressFill = document.querySelector(".reading-progress-fill");
 const secretCard = document.querySelector(".secret-card");
 const secretRevealButton = document.querySelector(".secret-reveal-button");
 const secretButtonLabel = document.querySelector(".secret-button-label");
@@ -125,6 +126,8 @@ let musicInterval;
 let activeChapter = null;
 let lastModalTrigger = null;
 let musicHasBeenStarted = false;
+let readingProgressFrame = false;
+let scrollRevealsInitialized = false;
 const isLocalFile = window.location.protocol === "file:";
 
 backgroundMusic.volume = 0.45;
@@ -147,8 +150,57 @@ function syncSoundToggle() {
   }
   soundToggle.setAttribute("aria-pressed", String(isPlaying));
   soundToggle.setAttribute("aria-label", label);
+  soundToggle.classList.toggle("is-playing", isPlaying);
   soundToggle.querySelector(".sound-label").textContent = label;
 }
+
+function updateReadingProgress() {
+  const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollableHeight > 0 ? Math.min(window.scrollY / scrollableHeight, 1) : 0;
+  readingProgressFill.style.transform = `scaleX(${progress})`;
+  readingProgressFrame = false;
+}
+
+function requestReadingProgressUpdate() {
+  if (readingProgressFrame) return;
+  readingProgressFrame = true;
+  window.requestAnimationFrame(updateReadingProgress);
+}
+
+function initScrollReveals() {
+  if (
+    scrollRevealsInitialized ||
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) return;
+
+  scrollRevealsInitialized = true;
+  const revealTargets = document.querySelectorAll(
+    ".origin-art-card, .origin-copy, .story-heading, .story-progress, .story-chapter, " +
+    ".note-section .section-heading, .letter-card, .memories-section .section-heading, " +
+    ".memory-card, .secret-card, .wish-card",
+  );
+  document.querySelectorAll(".story-chapter").forEach((element, index) => {
+    element.dataset.revealDelay = String(Math.min(index * 65, 390));
+  });
+  document.querySelectorAll(".memory-card").forEach((element, index) => {
+    element.dataset.revealDelay = String(Math.min(index * 55, 330));
+  });
+  document.documentElement.classList.add("motion-ready");
+
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      currentObserver.unobserve(entry.target);
+      const delay = Number(entry.target.dataset.revealDelay) || 0;
+      window.setTimeout(() => entry.target.classList.add("is-visible"), delay);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+  revealTargets.forEach((element) => observer.observe(element));
+}
+
+window.addEventListener("scroll", requestReadingProgressUpdate, { passive: true });
+window.addEventListener("resize", requestReadingProgressUpdate);
 
 function playBackgroundMusic() {
   if (isLocalFile) {
@@ -284,6 +336,10 @@ document.querySelector(".open-surprise").addEventListener("click", () => {
     intro.hidden = true;
     experience.hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
+    window.requestAnimationFrame(() => {
+      initScrollReveals();
+      requestReadingProgressUpdate();
+    });
     document.querySelector("#home h1").setAttribute("tabindex", "-1");
     document.querySelector("#home h1").focus({ preventScroll: true });
   }, 520);
