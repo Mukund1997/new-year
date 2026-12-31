@@ -3,6 +3,16 @@ const experience = document.querySelector("#experience");
 const backgroundMusic = document.querySelector("#background-music");
 const soundToggle = document.querySelector(".sound-toggle");
 const songNote = document.querySelector(".song-note");
+const midnightCard = document.querySelector("[data-new-year-countdown]");
+const countdownClock = document.querySelector(".countdown-clock");
+const countdownCaption = document.querySelector(".countdown-caption");
+const midnightWishButton = document.querySelector(".midnight-wish-button");
+const countdownValues = new Map(
+  [...document.querySelectorAll("[data-countdown-part]")].map((element) => [
+    element.dataset.countdownPart,
+    element,
+  ]),
+);
 const modal = document.querySelector("#note-modal");
 const modalTitle = document.querySelector("#modal-title");
 const modalMessage = document.querySelector("#modal-message");
@@ -121,6 +131,7 @@ const chapters = [
 
 const openedChapters = new Set();
 let toastTimeout;
+let countdownTimer;
 let audioContext;
 let musicInterval;
 let activeChapter = null;
@@ -345,9 +356,96 @@ function celebrate() {
   showToast("A little sparkle for my favorite person ✨");
 }
 
+function updateNewYearCountdown() {
+  const now = new Date();
+  const year = now.getFullYear();
+
+  if (now.getMonth() === 0) {
+    countdownClock.hidden = true;
+    midnightCard.classList.add("is-new-year");
+    countdownCaption.textContent = `${year} is here, my Teju Paapa. Our first New Year together ♡`;
+    window.clearInterval(countdownTimer);
+    return;
+  }
+
+  const target = new Date(year + 1, 0, 1);
+  const millisecondsLeft = target.getTime() - now.getTime();
+  if (millisecondsLeft <= 0) {
+    countdownClock.hidden = true;
+    midnightCard.classList.add("is-new-year");
+    countdownCaption.textContent = `${target.getFullYear()} is here, my Teju Paapa. Our first New Year together ♡`;
+    window.clearInterval(countdownTimer);
+    return;
+  }
+
+  const totalSeconds = Math.floor(millisecondsLeft / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const timeParts = { days, hours, minutes, seconds };
+
+  Object.entries(timeParts).forEach(([part, value]) => {
+    const element = countdownValues.get(part);
+    const displayValue = String(value).padStart(2, "0");
+    if (element.textContent === displayValue) return;
+    element.textContent = displayValue;
+    element.classList.remove("is-ticking");
+    void element.offsetWidth;
+    element.classList.add("is-ticking");
+  });
+
+  countdownClock.setAttribute(
+    "aria-label",
+    `${days} days, ${hours} hours, ${minutes} minutes, and ${seconds} seconds until New Year ${target.getFullYear()}`,
+  );
+  countdownCaption.textContent = `Counting down to our first midnight of ${target.getFullYear()} ♡`;
+}
+
+function launchFireworks() {
+  const colors = ["#e87991", "#f0b76b", "#a68aca", "#93c8b7", "#fff4ed"];
+  const bursts = [
+    [0.18, 0.28],
+    [0.5, 0.2],
+    [0.82, 0.3],
+  ];
+
+  bursts.forEach(([horizontal, vertical], burstIndex) => {
+    const burst = document.createElement("span");
+    burst.className = "firework-burst";
+    burst.setAttribute("aria-hidden", "true");
+    burst.style.left = `${window.innerWidth * horizontal}px`;
+    burst.style.top = `${window.innerHeight * vertical}px`;
+
+    for (let index = 0; index < 14; index += 1) {
+      const spark = document.createElement("span");
+      spark.className = "firework-spark";
+      spark.style.setProperty("--spark-angle", `${(360 / 14) * index}deg`);
+      spark.style.setProperty("--spark-distance", `-${56 + Math.random() * 48}px`);
+      spark.style.setProperty("--spark-color", colors[(index + burstIndex) % colors.length]);
+      burst.append(spark);
+    }
+
+    document.body.append(burst);
+    window.setTimeout(() => burst.remove(), 1100);
+  });
+}
+
+updateNewYearCountdown();
+if (new Date().getMonth() !== 0) {
+  countdownTimer = window.setInterval(updateNewYearCountdown, 1000);
+}
+
+midnightWishButton.addEventListener("click", () => {
+  launchFireworks();
+  showToast("A little wish for our first year together, sent with love ✨");
+});
+
 document.querySelector(".open-surprise").addEventListener("click", () => {
+  window.clearInterval(countdownTimer);
   playBackgroundMusic();
   intro.classList.add("is-leaving");
+  const exitDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
   window.setTimeout(() => {
     intro.hidden = true;
     experience.hidden = false;
@@ -358,7 +456,7 @@ document.querySelector(".open-surprise").addEventListener("click", () => {
     });
     document.querySelector("#home h1").setAttribute("tabindex", "-1");
     document.querySelector("#home h1").focus({ preventScroll: true });
-  }, 520);
+  }, exitDelay);
 });
 
 document.querySelector(".start-story-button").addEventListener("click", () => {

@@ -82,7 +82,7 @@ a:focus-visible {
   background:
     radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.94), transparent 55%),
     linear-gradient(145deg, #fff5f1, #fff0f3 55%, #f8f1fb);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.42s ease, transform 0.42s ease;
 }
 
 .intro.is-leaving {
@@ -99,7 +99,7 @@ a:focus-visible {
   background: rgba(255, 252, 249, 0.72);
   box-shadow: 0 24px 80px rgba(114, 67, 87, 0.11);
   text-align: center;
-  animation: card-arrive 0.9s both cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: card-arrive 0.72s both cubic-bezier(0.2, 0.8, 0.2, 1);
   backdrop-filter: blur(12px);
 }
 
@@ -218,6 +218,132 @@ p {
   font-weight: 600;
 }
 
+.midnight-card {
+  width: min(100%, 25.5rem);
+  margin: 0 auto 1.15rem;
+  padding: 0.9rem 1rem 0.7rem;
+  border: 1px solid rgba(232, 121, 145, 0.22);
+  border-radius: 1.3rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(255, 239, 245, 0.88));
+  box-shadow: 0 12px 30px rgba(114, 67, 87, 0.1);
+  animation: midnight-arrive 520ms 150ms both cubic-bezier(0.2, 0.8, 0.2, 1),
+    midnight-glow 2.4s 700ms ease-in-out infinite alternate;
+  backdrop-filter: blur(10px);
+}
+
+.midnight-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--rose-dark);
+}
+
+.midnight-heading p {
+  margin: 0;
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.midnight-heading span {
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+
+.countdown-clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.7rem 0 0.55rem;
+}
+
+.countdown-unit {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  padding: 0.35rem 0.2rem 0.3rem;
+  border: 1px solid rgba(232, 121, 145, 0.1);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.countdown-value {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 5vw, 1.45rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.countdown-value.is-ticking {
+  animation: countdown-tick 240ms ease-out;
+}
+
+.countdown-unit-label {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.countdown-caption {
+  margin: 0;
+  color: var(--rose-dark);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.midnight-wish-button {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rose-dark);
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 700;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.midnight-wish-button:hover,
+.midnight-wish-button:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(232, 121, 145, 0.1);
+}
+
+.midnight-card.is-new-year {
+  border-color: rgba(232, 121, 145, 0.44);
+  box-shadow: 0 14px 36px rgba(214, 98, 129, 0.2);
+}
+
+.firework-burst {
+  position: fixed;
+  z-index: 50;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.firework-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: var(--spark-color);
+  box-shadow: 0 0 0.55rem var(--spark-color);
+  animation: firework-pop 850ms cubic-bezier(0.15, 0.65, 0.35, 1) both;
+}
+
 .intro-doodle {
   position: absolute;
   color: rgba(203, 89, 120, 0.4);
@@ -238,7 +364,7 @@ p {
 }
 
 .experience {
-  animation: fade-up 0.7s both;
+  animation: fade-up 0.5s both;
 }
 
 .reading-progress {
@@ -1666,7 +1792,7 @@ code {
 
 .modal-card.is-turning {
   transform-origin: center;
-  animation: chapter-turn 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: chapter-turn 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .toast {
@@ -1826,6 +1952,25 @@ code {
 
 @keyframes confetti-fall {
   to { transform: translateY(105vh) rotate(700deg); opacity: 0.25; }
+}
+
+@keyframes midnight-arrive {
+  from { transform: translateY(0.5rem) scale(0.97); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes midnight-glow {
+  from { box-shadow: 0 12px 30px rgba(114, 67, 87, 0.1); }
+  to { box-shadow: 0 15px 34px rgba(214, 98, 129, 0.2); }
+}
+
+@keyframes countdown-tick {
+  50% { transform: translateY(-0.15rem); opacity: 0.58; }
+}
+
+@keyframes firework-pop {
+  0% { transform: rotate(var(--spark-angle)) translateY(0) scale(0.42); opacity: 1; }
+  100% { transform: rotate(var(--spark-angle)) translateY(var(--spark-distance)) scale(0.08); opacity: 0; }
 }
 
 @media (max-width: 700px) {
