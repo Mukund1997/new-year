@@ -129,6 +129,7 @@ let musicHasBeenStarted = false;
 let readingProgressFrame = false;
 let scrollRevealsInitialized = false;
 const isLocalFile = window.location.protocol === "file:";
+const heartColors = ["#e87991", "#d879a6", "#a68aca", "#f0b76b"];
 
 backgroundMusic.volume = 0.45;
 
@@ -264,6 +265,7 @@ function closeModal() {
   storyNavigation.hidden = true;
   modalDoneButton.hidden = false;
   modalCard.classList.remove("is-story");
+  modalCard.classList.remove("is-turning");
   modalCard.classList.remove("has-memory-photo");
   modalMemoryPhoto.hidden = true;
   modalMemoryImage.removeAttribute("src");
@@ -304,14 +306,28 @@ function showToast(message) {
   toastTimeout = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
 }
 
-function popHeart(x, y) {
+function popHeart(x, y, { drift = (Math.random() - 0.5) * 28, delay = 0, color } = {}) {
   const heart = document.createElement("span");
   heart.className = "floating-heart";
+  heart.setAttribute("aria-hidden", "true");
   heart.textContent = Math.random() > 0.5 ? "♡" : "♥";
   heart.style.left = `${x}px`;
   heart.style.top = `${y}px`;
+  heart.style.setProperty("--heart-drift", `${drift}px`);
+  heart.style.animationDelay = `${delay}ms`;
+  heart.style.color = color || heartColors[Math.floor(Math.random() * heartColors.length)];
   document.body.append(heart);
   heart.addEventListener("animationend", () => heart.remove(), { once: true });
+}
+
+function popHeartBurst(x, y) {
+  [-30, -10, 12, 30].forEach((drift, index) => {
+    popHeart(x + drift * 0.2, y + (index % 2) * 5, {
+      drift,
+      delay: index * 35,
+      color: heartColors[index],
+    });
+  });
 }
 
 function celebrate() {
@@ -392,6 +408,8 @@ document.querySelectorAll(".story-chapter").forEach((chapterButton) => {
 storyNextButton.addEventListener("click", () => {
   if (activeChapter < chapters.length - 1) {
     openChapter(activeChapter + 1);
+    modalCard.classList.remove("is-turning");
+    window.requestAnimationFrame(() => modalCard.classList.add("is-turning"));
     return;
   }
   closeModal();
@@ -416,6 +434,10 @@ document.querySelectorAll(".memory-card").forEach((card) => {
 
 document.querySelectorAll("[data-close-modal], .modal-close, .modal-done").forEach((element) => {
   element.addEventListener("click", closeModal);
+});
+
+modalCard.addEventListener("animationend", (event) => {
+  if (event.animationName === "chapter-turn") modalCard.classList.remove("is-turning");
 });
 
 document.addEventListener("keydown", (event) => {
@@ -479,6 +501,6 @@ soundToggle.addEventListener("click", () => {
 
 document.addEventListener("pointerdown", (event) => {
   if (event.target.closest("button, a")) {
-    popHeart(event.clientX, event.clientY);
+    popHeartBurst(event.clientX, event.clientY);
   }
 });
