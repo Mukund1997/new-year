@@ -29,7 +29,7 @@ const notes = {
     eyebrow: "A little note from Mukund",
     title: "To my Teju Paapa",
     message:
-      "Teju Paapa,\n\nI still remember waiting upstairs when you first came to my home. I was so excited and nervous that I went downstairs for water, just hoping for one little glance. Then came your Instagram request, your first message, our all-night conversations, your welcome hug at Lalith's wedding, and our two beautiful December days.\n\nI know I hurt you during some of our on-and-off times, and I'm truly sorry. Your patience and the strength you gave me mean so much. I'll never take your heart or your forgiveness for granted.\n\nHolding your hand in my palm makes everything feel calm. You cared for me like an amma, and I want to care for you with that same tenderness. I love you forever and ever, till we die. I dream of marrying you and spending my life by your side.\n\nYour Kandhamma, always,\nMukund ♡",
+      "Teju Paapa,\n\nI still remember waiting upstairs when you first came to my home. I was so excited and nervous that I went downstairs for water, just hoping for one little glance. Then came your Instagram request, your first message, our all-night conversations, your welcome hug at Lalith's wedding, and our two beautiful December days.\n\nI know I hurt you during some of our on-and-off times, and I'm truly sorry. Your patience and the strength you gave me mean so much. I'll never take your heart or your forgiveness for granted.\n\nHolding your hand in my palm makes everything feel calm. You cared for me like an amma, and I want to care for you with that same tenderness. I love you forever and ever, till we die. I dream of marrying you and spending my life by your side.\n\nYours, always,\nMukund ♡",
   },
   memories: [
     {
@@ -113,8 +113,8 @@ const chapters = [
   },
   {
     kicker: "Every tomorrow",
-    title: "Your Kandhamma, forever",
-    message: "After those two days, we started missing each other so much—and our love only grew stronger. Teju Paapa, I want you beside me for all of my life. I love you forever and ever, till we die. I dream of the day we get married, and I want to take care of you with all the tenderness you deserve—your Kandhamma, always. Whatever life brings, I want to keep choosing you.",
+    title: "My Kandhamma, forever",
+    message: "After those two days, we started missing each other so much—and our love only grew stronger. Teju Paapa, I want you beside me for all of my life. I love you forever and ever, till we die. I dream of the day we get married, and I want to take care of you with all the tenderness you deserve, my Kandhamma. Whatever life brings, I want to keep choosing you.",
   },
 ];
 
